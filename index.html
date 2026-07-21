@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kyymc Studio - Minecraft Bedrock</title>
+    
+    <script>
+        let audioCtx;
+        function playPopSound() {
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = "sine";
+                osc.frequency.setValueAtTime(700, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(500, audioCtx.currentTime + 0.08);
+                gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.08);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.08);
+            } catch (e) {
+                console.log("Audio not supported");
+            }
+        }
+
+        function openProfile() {
+            playPopSound();
+            const modal = document.getElementById("profileModal");
+            if (modal) {
+                modal.style.display = "flex";
+                document.body.style.overflow = "hidden";
+            }
+        }
+
+        function closeProfile() {
+            playPopSound();
+            const modal = document.getElementById("profileModal");
+            if (modal) {
+                modal.style.display = "none";
+                document.body.style.overflow = "";
+            }
+        }
+
+        function closeProfileOutside(e) {
+            if (e.target.id === "profileModal") {
+                closeProfile();
+            }
+        }
+    </script>
+
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
+        html { scroll-behavior: smooth; }
+        
+        body {
+            background: linear-gradient(rgba(0,0,0,.4), rgba(0,0,0,.4)), url('https://i.ibb.co/m5zCCKcP/df7a15c685536e3b08143ed6bacb80fc.jpg') center/cover no-repeat fixed;
+            color: #ffffff; min-height: 100vh; display: flex; justify-content: center; align-items: flex-start;
+        }
+
+        .wrapper {
+            width: min(480px, 100%); min-height: 100vh; background: rgba(10, 12, 18, .45);
+            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); padding-bottom: 60px;
+            box-shadow: 0 0 40px rgba(0,0,0,0.5); display: flex; flex-direction: column;
+            border-left: 1px solid rgba(255, 255, 255, 0.05); border-right: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .navbar {
+            display: flex; justify-content: space-between; align-items: center; padding: 16px 20px;
+            background: rgba(10, 12, 18, 0.6); backdrop-filter: blur(10px); position: sticky; top: 0; z-index: 100;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .nav-left { 
+            display: flex; align-items: center; gap: 10px; cursor: pointer; user-select: none;
+            padding: 4px 10px 4px 4px; border-radius: 30px; background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(0, 242, 254, 0.3); transition: 0.2s;
+        }
+        .nav-left:hover { background: rgba(0, 242, 254, 0.15); }
+        .nav-left:active { transform: scale(0.95); }
+
+        .nav-logo { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 1.5px solid #00f2fe; }
+        .nav-title { font-size: 1.05rem; font-weight: 700; }
+        .profile-click-hint { background: rgba(0, 242, 254, 0.2); color: #00f2fe; font-size: 0.65rem; font-weight: 700; padding: 2px 6px; border-radius: 10px; }
+
+        .btn-nav-download {
+            background: linear-gradient(135deg, #00f2fe, #4facfe); color: #0b0c10; text-decoration: none;
+            padding: 8px 18px; border-radius: 20px; font-size: 0.85rem; font-weight: 700;
+        }
+
+        .hero { padding: 40px 24px 12px 24px; text-align: left; }
+        .hero h1 { font-size: 2.2rem; font-weight: 800; line-height: 1.2; margin-bottom: 12px; }
+        .highlight-blue { background: linear-gradient(135deg, #00f2fe, #4facfe); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .hero p { font-size: 0.95rem; color: #e2e8f0; line-height: 1.5; }
+
+        .divider { width: calc(100% - 48px); height: 2px; margin: 24px auto; background: rgba(255,255,255,0.2); }
+        .main-content { padding: 0 24px; }
+        .list-wrapper { display: flex; flex-direction: column; gap: 16px; }
+
+        .secondary-card {
+            background: linear-gradient(135deg, #00f2fe, #4facfe); border-radius: 20px; padding: 20px;
+            text-decoration: none; color: #0b0c10; display: flex; flex-direction: column; align-items: center;
+            text-align: center; gap: 12px; transition: 0.2s; border: none;
+        }
+        .secondary-card:active { transform: scale(0.98); }
+
+        .badge-circle { width: 50px; height: 50px; border-radius: 14px; background: rgba(11, 12, 16, 0.12); display: flex; align-items: center; justify-content: center; }
+        .badge-circle svg { width: 26px; height: 26px; fill: #0b0c10; }
+
+        .card-text h3 { font-size: 1.2rem; font-weight: 700; }
+        .card-text p { font-size: 0.85rem; color: rgba(11, 12, 16, 0.85); margin-top: 4px; }
+
+        .sub-card { background: rgba(20, 22, 29, 0.7); border: 1px solid rgba(255, 255, 255, 0.08); flex-direction: row; text-align: left; justify-content: flex-start; color: #ffffff; }
+        .step-number { width: 32px; height: 32px; background: linear-gradient(135deg, #00f2fe, #4facfe); color: #0b0c10; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0; }
+        .sub-card .card-text p { color: #cbd5e1; }
+
+        .footer-container { text-align: center; margin-top: 40px; display: flex; flex-direction: column; gap: 6px; }
+        .life-quote { font-size: 0.78rem; color: #cbd5e1; font-style: italic; }
+        footer { font-size: 0.8rem; color: #94a3b8; }
+
+        /* POPUP PROFILE MODAL TIKTOK */
+        .profile-modal {
+            position: fixed; inset: 0; display: none; justify-content: center; align-items: center;
+            padding: 16px; background: rgba(5, 7, 12, 0.85); backdrop-filter: blur(8px); z-index: 99999;
+        }
+        
+        .profile-box { 
+            width: 340px; max-width: 100%; max-height: 85vh; overflow-y: auto;
+            background: #11141c; border-radius: 24px; padding: 24px 20px; text-align: center;
+            color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.1); box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+        }
+
+        .profile-avatar { width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 2px solid #00f2fe; margin-bottom: 8px; }
+        .profile-box h2 { font-size: 1.25rem; font-weight: 700; }
+        .profile-usn { font-size: 0.85rem; color: #94a3b8; margin-bottom: 14px; }
+
+        .tiktok-stats { 
+            display: flex; justify-content: space-around; align-items: center;
+            background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.06);
+            padding: 12px 6px; border-radius: 16px; margin-bottom: 16px;
+        }
+        .stat-item { display: flex; flex-direction: column; align-items: center; flex: 1; }
+        .stat-count { font-size: 1rem; font-weight: 700; color: #ffffff; }
+        .stat-label { font-size: 0.72rem; color: #94a3b8; margin-top: 2px; }
+
+        .profile-desc { font-size: 0.85rem; color: #cbd5e1; line-height: 1.5; margin-bottom: 18px; text-align: left; background: rgba(0, 242, 254, 0.05); padding: 12px; border-radius: 12px; border-left: 3px solid #00f2fe; }
+
+        .btn-close-profile { width: 100%; background: rgba(255, 255, 255, 0.08); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.15); padding: 12px; border-radius: 14px; font-size: 0.9rem; font-weight: 600; cursor: pointer; }
+        .btn-close-profile:active { transform: scale(0.98); }
+    </style>
+</head>
+<body>
+
+    <div class="wrapper">
+        <nav class="navbar">
+            <div class="nav-left" onclick="openProfile()">
+                <img class="nav-logo" src="https://i.ibb.co.com/8WZjWtY/20260718-191815.png" alt="Kyymc">
+                <span class="nav-title">Kyymc</span>
+                <span class="profile-click-hint">INFO</span>
+            </div>
+            <div class="nav-right">
+                <a href="https://whatsapp.com/channel/0029VbBiXuyAInPkEli3M10A" target="_blank" onclick="playPopSound()" class="btn-nav-download">Saluran</a>
+            </div>
+        </nav>
+
+        <header class="hero">
+            <h1>Welcome to <span class="highlight-blue">Kyymc</span> Studio.</h1>
+            <p>Kumpulan addon, texture pack, skin, dan resource Minecraft Bedrock dalam satu tempat.</p>
+        </header>
+
+        <div class="divider"></div>
+
+        <main class="main-content">
+            <div class="list-wrapper">
+                <a href="https://whatsapp.com/channel/0029VbBiXuyAInPkEli3M10A" target="_blank" onclick="playPopSound()" class="secondary-card">
+                    <div class="badge-circle">
+                        <svg viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397 0 11.948 0c3.179.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.239 3.482 8.42-.003 6.597-5.339 11.946-11.89 11.946-.003 0-.005 0-.008 0-2.001-.001-3.972-.51-5.713-1.479L0 24zm6.59-4.846c1.66.986 3.288 1.479 4.925 1.48 5.405 0 9.802-4.372 9.804-9.752.001-2.605-1.011-5.055-2.852-6.898C16.683 2.143 14.236 1.13 11.63 1.13c-5.41 0-9.81 4.373-9.813 9.753-.001 1.745.474 3.426 1.378 4.912l-.996 3.637 3.733-.973zm11.367-4.654c-.305-.153-1.805-.891-2.085-.992-.28-.102-.484-.153-.688.153-.204.305-.789.992-.967 1.196-.178.203-.356.229-.661.076-.305-.153-1.288-.475-2.454-1.516-.908-.81-1.52-1.812-1.698-2.118-.178-.305-.019-.47.133-.621.138-.137.305-.356.458-.534.153-.178.204-.305.305-.509.102-.204.051-.382-.026-.534-.076-.153-.688-1.66-.943-2.277-.248-.598-.501-.517-.688-.527-.178-.009-.382-.01-.586-.01-.204 0-.534.076-.814.382-.28.305-1.07 1.043-1.07 2.543 0 1.5 1.095 2.95 1.247 3.153.153.204 2.156 3.292 5.223 4.617.729.316 1.3.504 1.743.645.732.233 1.399.2 1.925.121.587-.089 1.805-.738 2.06-1.45.255-.713.255-1.323.178-1.45-.076-.127-.28-.204-.586-.356z"/></svg>
+                    </div>
+                    <div class="card-text">
+                        <h3>Kyymc Saluran</h3>
+                        <p>WhatsApp Channel resmi tempat share texture, skins, dan addon gratis terupdate.</p>
+                    </div>
+                </a>
+
+                <a href="https://tiktok.com/@kyymc_" target="_blank" onclick="playPopSound()" class="secondary-card">
+                    <div class="badge-circle">
+                        <svg viewBox="0 0 24 24"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.02 1.63 4.16 1.02 1.12 2.45 1.84 3.93 2.03v3.91c-1.65-.02-3.26-.56-4.6-1.52-.18-.13-.35-.27-.51-.41v5.61c.01 2.3-.82 4.56-2.38 6.21-1.74 1.87-4.27 2.87-6.8 2.65-2.73-.2-5.22-1.79-6.61-4.16-1.49-2.5-1.61-5.69-.32-8.29 1.23-2.52 3.69-4.3 6.47-4.66.27-.03.54-.05.82-.05v3.98c-1.12.1-2.18.66-2.87 1.56-.75.97-.98 2.27-.61 3.46.36 1.16 1.27 2.08 2.41 2.44 1.23.4 2.61.13 3.6-.68.79-.64 1.25-1.62 1.26-2.64L12.52.02z"/></svg>
+                    </div>
+                    <div class="card-text">
+                        <h3>Official TikTok</h3>
+                        <p>Pantau update video pendek seputar trik showcase Addon Minecraft Bedrock terbaru.</p>
+                    </div>
+                </a>
+
+                <a href="https://sociabuzz.com/kyymc_/tribe?_ref=linkbio" target="_blank" onclick="playPopSound()" class="secondary-card">
+                    <div class="badge-circle">
+                        <svg viewBox="0 0 24 24"><path d="M16 2c-1.2 0-2.4.5-3.3 1.4L12 4.1l-.7-.7C10.4 2.5 9.2 2 8 2 5.3 2 3.2 4.1 3.2 6.8c0 3.6 4.3 7.6 8.8 11.6 4.5-4 8.8-8 8.8-11.6C20.8 4.1 18.7 2 16 2zm-4 13.6c-3.4-3.1-6.8-6.4-6.8-8.8 0-1.5 1.2-2.8 2.8-2.8.7 0 1.4.3 1.9.8l2.1 2.1 2.1-2.1c.5-.5 1.2-.8 1.9-.8 1.6 0 2.8 1.3 2.8 2.8 0 2.4-3.4 5.7-6.8 8.8zM12 20h9v2H3v-2h9z"/></svg>
+                    </div>
+                    <div class="card-text">
+                        <h3>SociaBuzz Saweran</h3>
+                        <p>Dukung eksistensi konten kreator Kyymc lewat donasi sukarela di sini.</p>
+                    </div>
+                </a>
+
+                <a href="https://flarial.xyz/download/" target="_blank" onclick="playPopSound()" class="secondary-card sub-card">
+                    <div class="step-number">1</div>
+                    <div class="card-text">
+                        <h3>Flarial Client</h3>
+                        <p>Buka untuk melihat daftar utility mod & launcher MCPE terbaik.</p>
+                    </div>
+                </a>
+                
+                <a href="https://atlasclient.net" target="_blank" onclick="playPopSound()" class="secondary-card sub-card">
+                    <div class="step-number">2</div>
+                    <div class="card-text">
+                        <h3>Atlas Client V2</h3>
+                        <p>Buka untuk melihat daftar utility mod & launcher MCPE terbaik.</p>
+                    </div>
+                </a>
+
+                <a href="https://github.com/LiteLDev/LeviLaunchroid" target="_blank" onclick="playPopSound()" class="secondary-card sub-card">
+                    <div class="step-number">3</div>
+                    <div class="card-text">
+                        <h3>Levi Launcher</h3>
+                        <p>Buka untuk melihat daftar utility mod & launcher MCPE terbaik.</p>
+                    </div>
+                </a>
+            </div>
+            
+            <div class="footer-container">
+                <p class="life-quote">"Mungkin bukan hari ini, mungkin bukan besok. Tapi jika Tuhan yang berjanji, waktunya tidak akan pernah terlambat."</p>
+                <footer>© 2026 Kyymc Studio. All rights reserved.</footer>
+            </div>
+        </main>
+    </div>
+
+    <!-- POPUP PROFILE MODAL TIKTOK -->
+    <div id="profileModal" class="profile-modal" onclick="closeProfileOutside(event)">
+        <div class="profile-box">
+            <img src="https://i.ibb.co.com/8WZjWtY/20260718-191815.png" alt="Kyymc Avatar" class="profile-avatar">
+            <h2>kyymc</h2>
+            <div class="profile-usn">@kyymc_</div>
+            
+            <div class="tiktok-stats">
+                <div class="stat-item">
+                    <span class="stat-count">155</span>
+                    <span class="stat-label">Mengikuti</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-count">34,5 rb</span>
+                    <span class="stat-label">Pengikut</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-count">1,2 jt</span>
+                    <span class="stat-label">Suka</span>
+                </div>
+            </div>
+
+            <p class="profile-desc">
+                👋 <b>Halo, salam kenal!</b><br><br>
+                Gw adalah seorang konten kreator yang fokus di <b>Minecraft Bedrock Edition</b>. Aktif membagikan review resource pack dan addon menarik melalui device <b>Infinix Hot 50</b>.
+            </p>
+            
+            <button class="btn-close-profile" onclick="closeProfile()">Tutup</button>
+        </div>
+    </div>
+
+</body>
+                  </html>
+
